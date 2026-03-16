@@ -290,7 +290,7 @@
   }
   .done-row .task-name { text-decoration: line-through; opacity: 0.6; }
 
-  .note-icon {
+  .note-icon, .edit-icon {
     width: 18px; height: 18px;
     border-radius: 4px;
     display: flex;
@@ -304,7 +304,7 @@
     background: transparent;
     border: 1px solid transparent;
   }
-  .note-icon:hover {
+  .note-icon:hover, .edit-icon:hover {
     background: var(--bg3);
     border-color: var(--border);
   }
@@ -312,6 +312,9 @@
     color: var(--accent);
     background: rgba(59,109,224,0.08);
     border-color: rgba(59,109,224,0.2);
+  }
+  .edit-icon:hover {
+    color: var(--accent);
   }
 
   .gantt-row .chart-cells {
@@ -500,6 +503,168 @@
     border-color: transparent;
   }
   .modal-btn.danger:hover { background: rgba(192,57,43,0.08); }
+
+  /* TASK MODAL (CRUD) */
+  .task-modal {
+    width: 500px;
+    max-width: 90vw;
+  }
+  .task-modal .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .task-modal .form-grid.full {
+    grid-template-columns: 1fr;
+  }
+  .task-modal .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .task-modal .form-field label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .task-modal .form-field input,
+  .task-modal .form-field select,
+  .task-modal .form-field textarea {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .task-modal .form-field input:focus,
+  .task-modal .form-field select:focus,
+  .task-modal .form-field textarea:focus {
+    border-color: var(--accent);
+  }
+  .task-modal .form-field textarea {
+    font-family: 'IBM Plex Sans', sans-serif;
+    resize: vertical;
+    height: 70px;
+  }
+  .task-modal .form-field select {
+    cursor: pointer;
+    appearance: auto;
+  }
+
+  /* Crew color option dots */
+  .crew-option-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* GROUP MODAL */
+  .group-modal {
+    width: 420px;
+    max-width: 90vw;
+  }
+
+  /* Add button on group headers */
+  .group-add-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text2);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    margin-right: 8px;
+    transition: all 0.15s;
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .group-add-btn:hover {
+    background: rgba(59,109,224,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .group-delete-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 4px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    opacity: 0.4;
+  }
+  .group-delete-btn:hover {
+    background: rgba(192,57,43,0.1);
+    border-color: var(--c1);
+    color: var(--c1);
+    opacity: 1;
+  }
+
+  /* CRUD buttons in controls bar */
+  .crud-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: rgba(59,109,224,0.08);
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .crud-btn:hover { background: rgba(59,109,224,0.18); }
+
+  .reset-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0.6;
+  }
+  .reset-btn:hover { border-color: var(--c1); color: var(--c1); opacity: 1; }
+
+  .add-group-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px dashed var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .add-group-btn:hover { border-color: var(--accent); color: var(--accent); }
 
   /* RESUMEN PANEL */
   .resumen-overlay {
@@ -749,6 +914,28 @@
     border-top: 1px solid var(--border);
   }
 
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--text);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    z-index: 5000;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
   @media (max-width: 900px) {
     .gantt-row .label-cell, .row-group-title .label-cell {
       min-width: 240px !important;
@@ -798,7 +985,12 @@
   <button class="status-filter" data-status="pending">Pendientes</button>
   <button class="status-filter" data-status="done">Hechas</button>
   <div class="controls-sep"></div>
+  <button class="crud-btn" onclick="openTaskModalNew()">+ Nueva Partida</button>
+  <button class="add-group-btn" onclick="openGroupModal()">+ Nuevo Grupo</button>
+  <div class="controls-sep"></div>
   <button class="summary-btn" onclick="openResumen()">Resumen</button>
+  <div style="flex:1"></div>
+  <button class="reset-btn" onclick="resetData()">Reset datos</button>
 </div>
 
 <div id="tooltip" class="tooltip"></div>
@@ -819,6 +1011,86 @@
     </div>
   </div>
 </div>
+
+<!-- TASK CRUD MODAL -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal task-modal">
+    <h3 id="task-modal-title">Nueva Partida</h3>
+    <div class="modal-sub" id="task-modal-sub">Crear una nueva partida en el grupo</div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>ID</label>
+        <input type="text" id="task-field-id" placeholder="Ej: 1.7">
+      </div>
+      <div class="form-field">
+        <label>Cuadrilla</label>
+        <select id="task-field-crew"></select>
+      </div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-field">
+        <label>Nombre partida</label>
+        <input type="text" id="task-field-name" placeholder="Nombre de la partida">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>Dia inicio (0-39)</label>
+        <input type="number" id="task-field-start" min="0" max="39" value="0">
+      </div>
+      <div class="form-field">
+        <label>Dia fin (1-40)</label>
+        <input type="number" id="task-field-end" min="1" max="40" value="5">
+      </div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-field">
+        <label>Detalle / Especificacion</label>
+        <textarea id="task-field-detail" placeholder="Descripcion tecnica de la partida..."></textarea>
+      </div>
+    </div>
+    <div class="form-grid full" id="task-group-selector" style="display:none">
+      <div class="form-field">
+        <label>Grupo</label>
+        <select id="task-field-group"></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn danger" id="task-modal-delete" onclick="deleteTask()" style="display:none">Eliminar partida</button>
+      <div style="flex:1"></div>
+      <button class="modal-btn secondary" onclick="closeTaskModal()">Cancelar</button>
+      <button class="modal-btn primary" onclick="saveTask()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- GROUP CRUD MODAL -->
+<div class="modal-overlay" id="group-modal">
+  <div class="modal group-modal">
+    <h3 id="group-modal-title">Nuevo Grupo</h3>
+    <div class="modal-sub">Crear un nuevo grupo de partidas</div>
+    <div class="form-grid full">
+      <div class="form-field">
+        <label>Nombre del grupo</label>
+        <input type="text" id="group-field-name" placeholder="Ej: SEMANA 3-5 — PINTURA">
+      </div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-field">
+        <label>Cuadrilla por defecto</label>
+        <select id="group-field-crew"></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <div style="flex:1"></div>
+      <button class="modal-btn secondary" onclick="closeGroupModal()">Cancelar</button>
+      <button class="modal-btn primary" onclick="saveGroup()">Crear grupo</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
 
 <div class="crew-summary">
   <h3>Cuadrillas activas (post obra gruesa)</h3>
@@ -861,10 +1133,165 @@
 
 <script>
 const STORAGE_KEY = 'gantt_aramco_tienda_v2';
+const DATA_STORAGE_KEY = 'gantt_aramco_data_v1';
 const DAYS = ['L','M','X','J','V','L','M','X','J','V','L','M','X','J','V','L','M','X','J','V',
               'L','M','X','J','V','L','M','X','J','V','L','M','X','J','V','L','M','X','J','V'];
 
-// Persistent state
+// Crew config
+const crewNames = {
+  c1:'Estucos/OG', c2:'Estructura/Cubierta', c3:'Metalcon',
+  c4:'Instalaciones', c5:'Terminaciones', sub:'Subcontrato'
+};
+const crewCSSColors = {
+  c1:'#c0392b', c2:'#d35400', c3:'#2980b9',
+  c4:'#27ae60', c5:'#8e44ad', sub:'#b8860b'
+};
+const crewVarColors = {
+  c1:'var(--c1)', c2:'var(--c2)', c3:'var(--c3)',
+  c4:'var(--c4)', c5:'var(--c5)', sub:'var(--sub)'
+};
+
+// Default data — hardcoded baseline
+const DEFAULT_DATA = [
+  {
+    group: 'SEMANA 1-3 — ESTRUCTURA METALICA Y CUBIERTA',
+    crew: 'c2',
+    tasks: [
+      { id:'1.1', name:'Estructura metalica A36 (pilares/vigas)', crew:'c2', start:0, end:5, detail:'Pilares y vigas metalicas, soldadura E60XX certificada' },
+      { id:'1.2', name:'Anticorrosivo + pintura intumescente', crew:'c2', start:3, end:6, detail:'Pintura intumescente toda estructura (F-30)' },
+      { id:'1.3', name:'Cerchas Metalcon techo', crew:'c2', start:5, end:9, detail:'Cerchas S L/SP, sep. max 1,2m, luz 5,3m, pend. 10\u00b0' },
+      { id:'1.4', name:'Cubierta Kover Panel 100mm', crew:'c2', start:7, end:11, detail:'Prepintado negro, tornillos autoperforantes + sello butilo' },
+      { id:'1.5', name:'Hojalateria y canaletas ZincAlum', crew:'c2', start:9, end:13, detail:'Plancha 0,6mm Cyberspace SW7076, canaletas ZincAlum 0,6mm sobre terciado 15mm' },
+      { id:'1.6', name:'Bajadas AALL PVC diam75mm', crew:'c2', start:11, end:13, detail:'Prueba estanqueidad canaletas obligatoria' },
+    ],
+    hitos: [{ name:'Cubierta estanca', day:13 }]
+  },
+  {
+    group: 'SEMANA 2-4 — ESTUCO MUROS (INT + EXT)',
+    crew: 'c1',
+    tasks: [
+      { id:'2.1', name:'Preparacion base (picado + lavado)', crew:'c1', start:5, end:8, detail:'Picar ladrillo con cincel, lavar con agua potable, escobillar' },
+      { id:'2.2', name:'Estuco interior 3 capas (1:5 + Sika1)', crew:'c1', start:7, end:14, detail:'Cemento:arena 1:5, hidr\u00f3fugo Sika 1, 25mm/cara, 24h entre capas' },
+      { id:'2.3', name:'Estuco exterior grano perdido', crew:'c1', start:9, end:16, detail:'Grano perdido grueso muros perimetrales para pintura Cyberspace' },
+      { id:'2.4', name:'Curado estucos (8 dias)', crew:'c1', start:14, end:20, detail:'Mantener humedo 8 dias: riego, geotextil o compuesto curado' },
+      { id:'2.5', name:'Enlucido yeso (muros que reciben pintura)', crew:'c1', start:18, end:22, detail:'Solo muros albañileria interiores que van pintados (no llevan pasta muro)' },
+    ],
+    hitos: []
+  },
+  {
+    group: 'SEMANA 2-5 — TABIQUERIA INTERIOR',
+    crew: 'c3',
+    tasks: [
+      { id:'3.1', name:'Tabiqueria Metalcon interior', crew:'c3', start:6, end:11, detail:'Pies derechos 90CA085 c/40cm, soleras 92C085' },
+      { id:'3.2', name:'OSB estabilizacion + aislacion', crew:'c3', start:8, end:12, detail:'Tableros OSB + lana mineral 50mm en todos los tabiques' },
+      { id:'3.3', name:'Yeso carton ST/RH tabiques', crew:'c3', start:10, end:15, detail:'ST 12mm seco, RH 12mm humedo (ba\u00f1os). Cenefas h=60cm' },
+      { id:'3.4', name:'Yeso carton cielos', crew:'c3', start:12, end:16, detail:'Placa 10mm en cerchas (cumple F-15 con Metalcon)' },
+      { id:'3.5', name:'Tabique blindado oficina', crew:'sub', start:10, end:16, detail:'Perfiles 50x50x3mm + plancha acero 4mm + intumescente 1800u + YC 15mm' },
+    ],
+    hitos: [{ name:'Tabiqueria cerrada', day:16 }]
+  },
+  {
+    group: 'SEMANA 2-5 — INSTALACIONES ROUGH-IN',
+    crew: 'c4',
+    tasks: [
+      { id:'4.1', name:'Sanitario rough-in (PPR fusion)', crew:'c4', start:6, end:14, detail:'Tuberias PPR, prueba hermeticidad 10 kg/cm2 x 60 min' },
+      { id:'4.2', name:'Electrico rough-in', crew:'c4', start:6, end:15, detail:'Cableado Evaflex libre halogenos, cajas, tablero TDFA2' },
+      { id:'4.3', name:'Ductos climatizacion', crew:'c4', start:10, end:15, detail:'Zinc Alum, soportes, bases equipos, max 45dB en recintos publicos' },
+      { id:'4.4', name:'Impermeabilizacion ba\u00f1os', crew:'c4', start:13, end:16, detail:'Membrana cementicia 5 capas + refuerzo poliester 165g/m2, h=2m duchas' },
+    ],
+    hitos: []
+  },
+  {
+    group: 'SEMANA 4-6 — REVESTIMIENTOS Y PAVIMENTOS',
+    crew: 'c5',
+    tasks: [
+      { id:'5.1', name:'Ceramica ba\u00f1os 20x30 blanca', crew:'c5', start:16, end:20, detail:'Holztek + frague impermeable blanco Topex + Bullnose 10mm DAP' },
+      { id:'5.2', name:'Ceramica trastienda/comedor', crew:'c5', start:18, end:21, detail:'20x30cm blanca Holztek sobre lavafondos y lavaplatos' },
+      { id:'5.3', name:'Porcelanato sala ventas 60x120', crew:'c5', start:17, end:22, detail:'Flat AC satinado, canteria 2mm, frague Sterling Silver Laticrete' },
+      { id:'5.4', name:'Gres recintos traseros 60x60', crew:'c5', start:19, end:24, detail:'Stein Light Grey Mate Wasser + zocalo 12cm + perfil L aluminio cromo' },
+      { id:'5.5', name:'Gres antideslizante ba\u00f1os', crew:'c5', start:20, end:23, detail:'Stein Light Grey Antislip 60x60 Wasser' },
+    ],
+    hitos: [{ name:'Pavimentos listos', day:24 }]
+  },
+  {
+    group: 'SEMANA 5-7 — VENTANAS Y PUERTAS',
+    crew: 'c5',
+    tasks: [
+      { id:'6.1', name:'Ventanas PVC + cristal templado 10mm', crew:'c5', start:20, end:24, detail:'Marcos PVC, burletes EPDM marino, refuerzo acero zincado 1,5mm' },
+      { id:'6.2', name:'Ventana blindada oficina', crew:'sub', start:20, end:23, detail:'Fija 72x150cm, vidrio laminado blindado 44mm nivel 3' },
+      { id:'6.3', name:'Puertas metalicas P-02/P-03/P-06', crew:'c5', start:22, end:26, detail:'Plancha 1mm, cerraduras llave/mariposa + canalizacion biometria' },
+      { id:'6.4', name:'Puertas Placarol P-01/P-04', crew:'c5', start:23, end:26, detail:'Brazo hidraulico Yale PA3301, peinazo inox h:85cm, mirilla policarb.' },
+      { id:'6.5', name:'Puerta blindada oficina BASH', crew:'sub', start:22, end:26, detail:'Antibala Nivel 2 UL 752, mirilla MS-1000, cierre hidraulico, 5 llaves' },
+      { id:'6.6', name:'Mampara cristal sala ventas', crew:'sub', start:22, end:27, detail:'Cristal laminado 10mm + perfileria aluminio + ventanilla nocturna PV-01 240x110' },
+      { id:'6.7', name:'Puerta acceso cristal 12mm Dorma', crew:'sub', start:24, end:28, detail:'Quicio Dorma BTS-75V, manillon Spagna inox, cerradura Dorma 1049-E' },
+      { id:'6.8', name:'Puertas ba\u00f1os fenolicas HPL', crew:'c5', start:26, end:28, detail:'Resina fenolica 12mm, herraje antivandalico inox 316/304' },
+    ],
+    hitos: [{ name:'Edificio asegurable', day:28 }]
+  },
+  {
+    group: 'SEMANA 6-7 — PINTURA Y CIELOS',
+    crew: 'c5',
+    tasks: [
+      { id:'7.1', name:'Pintura interior (Software/Argos/White)', crew:'c5', start:24, end:30, detail:'SW7074 semibrillo + SW7065 + SW7005. Esmalte al agua Sherwin Williams' },
+      { id:'7.2', name:'Pintura exterior Cyberspace SW7076', crew:'c5', start:26, end:30, detail:'Esmalte al agua fachadas sobre estuco grano perdido + puertas/metal' },
+      { id:'7.3', name:'Cielo americano Armstrong Dune', crew:'c5', start:27, end:30, detail:'60x60 oficinas, bodega, ba\u00f1os, sala conteo + Malla Acma C-92' },
+      { id:'7.4', name:'Cielo PVC DBTEK', crew:'c5', start:28, end:31, detail:'604x1208mm sala ventas, trastienda, comedor' },
+      { id:'7.5', name:'Forros y cenefas exteriores', crew:'c5', start:28, end:31, detail:'Plancha lisa 0,6mm Cyberspace, cenefas ARAMCO/ESMAX' },
+    ],
+    hitos: []
+  },
+  {
+    group: 'SEMANA 7-8 — EQUIPAMIENTO Y ENTREGA',
+    crew: 'c4',
+    tasks: [
+      { id:'8.1', name:'Artefactos sanitarios', crew:'c4', start:28, end:31, detail:'WC Magnet, lavamanos pedestal Wasser, duchas Strom, griferia Bojen/Modell' },
+      { id:'8.2', name:'Accesorios ba\u00f1os + divisiones', crew:'c4', start:29, end:32, detail:'Espejos 60x100 biselados, dispensadores, lockers LK-33, panel fenolico 10mm' },
+      { id:'8.3', name:'Luminarias LED', crew:'c4', start:30, end:33, detail:'Flat Panel 70W Megabright + Panel redondo 18W Westinghouse + kits emergencia' },
+      { id:'8.4', name:'Enchufes e interruptores', crew:'c4', start:31, end:33, detail:'BTICINO Matix 10/16A, Schuko para cafeteras, pulsador emergencia ABW401' },
+      { id:'8.5', name:'Equipos Split + termostatos', crew:'sub', start:30, end:34, detail:'Inverter R410A + termostatos inalambricos + extraccion forzada' },
+      { id:'8.6', name:'Quincalleria completa', crew:'c5', start:32, end:34, detail:'Manillas Scanavini 960-R inox, cerraduras digitales A23O-NK.I, topes DS-007' },
+      { id:'8.7', name:'Red humeda incendio + extintores', crew:'c4', start:32, end:34, detail:'Gabinete + manguera + se\u00f1ales iluminadas emergencia' },
+      { id:'8.8', name:'Biometria / control acceso', crew:'sub', start:33, end:36, detail:'Cerraduras digitales en puertas P-03, P-04' },
+      { id:'8.9', name:'Bolardos + vereda frente tienda', crew:'c1', start:30, end:35, detail:'Vereda 2,5m ancho, bolardos c/1,5m frente fachada vidriada' },
+      { id:'8.10', name:'Pruebas instalaciones completas', crew:'c4', start:35, end:38, detail:'Estanqueidad sanitaria, mediciones electricas SEC, prueba clima' },
+      { id:'8.11', name:'Limpieza final + punch list', crew:'c5', start:37, end:40, detail:'Aseo grueso + fino, retiro escombros, recorrido final ITO' },
+    ],
+    hitos: [{ name:'ENTREGA TIENDA', day:40 }]
+  }
+];
+
+// ====== DATA PERSISTENCE ======
+function loadData() {
+  try {
+    const saved = localStorage.getItem(DATA_STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return null;
+}
+
+function saveData() {
+  localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(data));
+  refreshDerived();
+}
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+// Mutable data — load from storage or use defaults
+let data = loadData() || deepClone(DEFAULT_DATA);
+
+// Derived variables — recalculated after any data change
+let allTasks = [];
+let TOTAL = 0;
+
+function refreshDerived() {
+  allTasks = data.flatMap(g => g.tasks);
+  TOTAL = allTasks.length;
+}
+refreshDerived();
+
+// ====== STATE (statuses, notes) — separate storage ======
 let state = loadState();
 
 function loadState() {
@@ -886,119 +1313,17 @@ function setNote(id, note) {
   saveState();
 }
 
-// All tasks data — post obra gruesa, 8 weeks = 40 working days
-const data = [
-  {
-    group: 'SEMANA 1-3 — ESTRUCTURA METALICA Y CUBIERTA',
-    crew: 'c2',
-    tasks: [
-      { id:'1.1', name:'Estructura metalica A36 (pilares/vigas)', crew:'c2', start:0, end:5, detail:'Pilares y vigas metalicas, soldadura E60XX certificada' },
-      { id:'1.2', name:'Anticorrosivo + pintura intumescente', crew:'c2', start:3, end:6, detail:'Pintura intumescente toda estructura (F-30)' },
-      { id:'1.3', name:'Cerchas Metalcon techo', crew:'c2', start:5, end:9, detail:'Cerchas S L/SP, sep. max 1,2m, luz 5,3m, pend. 10°' },
-      { id:'1.4', name:'Cubierta Kover Panel 100mm', crew:'c2', start:7, end:11, detail:'Prepintado negro, tornillos autoperforantes + sello butilo' },
-      { id:'1.5', name:'Hojalateria y canaletas ZincAlum', crew:'c2', start:9, end:13, detail:'Plancha 0,6mm Cyberspace SW7076, canaletas ZincAlum 0,6mm sobre terciado 15mm' },
-      { id:'1.6', name:'Bajadas AALL PVC diam75mm', crew:'c2', start:11, end:13, detail:'Prueba estanqueidad canaletas obligatoria' },
-    ],
-    hitos: [{ name:'Cubierta estanca', day:13 }]
-  },
-  {
-    group: 'SEMANA 2-4 — ESTUCO MUROS (INT + EXT)',
-    crew: 'c1',
-    tasks: [
-      { id:'2.1', name:'Preparacion base (picado + lavado)', crew:'c1', start:5, end:8, detail:'Picar ladrillo con cincel, lavar con agua potable, escobillar' },
-      { id:'2.2', name:'Estuco interior 3 capas (1:5 + Sika1)', crew:'c1', start:7, end:14, detail:'Cemento:arena 1:5, hidrófugo Sika 1, 25mm/cara, 24h entre capas' },
-      { id:'2.3', name:'Estuco exterior grano perdido', crew:'c1', start:9, end:16, detail:'Grano perdido grueso muros perimetrales para pintura Cyberspace' },
-      { id:'2.4', name:'Curado estucos (8 dias)', crew:'c1', start:14, end:20, detail:'Mantener humedo 8 dias: riego, geotextil o compuesto curado' },
-      { id:'2.5', name:'Enlucido yeso (muros que reciben pintura)', crew:'c1', start:18, end:22, detail:'Solo muros albañileria interiores que van pintados (no llevan pasta muro)' },
-    ],
-    hitos: []
-  },
-  {
-    group: 'SEMANA 2-5 — TABIQUERIA INTERIOR',
-    crew: 'c3',
-    tasks: [
-      { id:'3.1', name:'Tabiqueria Metalcon interior', crew:'c3', start:6, end:11, detail:'Pies derechos 90CA085 c/40cm, soleras 92C085' },
-      { id:'3.2', name:'OSB estabilizacion + aislacion', crew:'c3', start:8, end:12, detail:'Tableros OSB + lana mineral 50mm en todos los tabiques' },
-      { id:'3.3', name:'Yeso carton ST/RH tabiques', crew:'c3', start:10, end:15, detail:'ST 12mm seco, RH 12mm humedo (baños). Cenefas h=60cm' },
-      { id:'3.4', name:'Yeso carton cielos', crew:'c3', start:12, end:16, detail:'Placa 10mm en cerchas (cumple F-15 con Metalcon)' },
-      { id:'3.5', name:'Tabique blindado oficina', crew:'sub', start:10, end:16, detail:'Perfiles 50x50x3mm + plancha acero 4mm + intumescente 1800u + YC 15mm' },
-    ],
-    hitos: [{ name:'Tabiqueria cerrada', day:16 }]
-  },
-  {
-    group: 'SEMANA 2-5 — INSTALACIONES ROUGH-IN',
-    crew: 'c4',
-    tasks: [
-      { id:'4.1', name:'Sanitario rough-in (PPR fusion)', crew:'c4', start:6, end:14, detail:'Tuberias PPR, prueba hermeticidad 10 kg/cm2 x 60 min' },
-      { id:'4.2', name:'Electrico rough-in', crew:'c4', start:6, end:15, detail:'Cableado Evaflex libre halogenos, cajas, tablero TDFA2' },
-      { id:'4.3', name:'Ductos climatizacion', crew:'c4', start:10, end:15, detail:'Zinc Alum, soportes, bases equipos, max 45dB en recintos publicos' },
-      { id:'4.4', name:'Impermeabilizacion baños', crew:'c4', start:13, end:16, detail:'Membrana cementicia 5 capas + refuerzo poliester 165g/m2, h=2m duchas' },
-    ],
-    hitos: []
-  },
-  {
-    group: 'SEMANA 4-6 — REVESTIMIENTOS Y PAVIMENTOS',
-    crew: 'c5',
-    tasks: [
-      { id:'5.1', name:'Ceramica baños 20x30 blanca', crew:'c5', start:16, end:20, detail:'Holztek + frague impermeable blanco Topex + Bullnose 10mm DAP' },
-      { id:'5.2', name:'Ceramica trastienda/comedor', crew:'c5', start:18, end:21, detail:'20x30cm blanca Holztek sobre lavafondos y lavaplatos' },
-      { id:'5.3', name:'Porcelanato sala ventas 60x120', crew:'c5', start:17, end:22, detail:'Flat AC satinado, canteria 2mm, frague Sterling Silver Laticrete' },
-      { id:'5.4', name:'Gres recintos traseros 60x60', crew:'c5', start:19, end:24, detail:'Stein Light Grey Mate Wasser + zocalo 12cm + perfil L aluminio cromo' },
-      { id:'5.5', name:'Gres antideslizante baños', crew:'c5', start:20, end:23, detail:'Stein Light Grey Antislip 60x60 Wasser' },
-    ],
-    hitos: [{ name:'Pavimentos listos', day:24 }]
-  },
-  {
-    group: 'SEMANA 5-7 — VENTANAS Y PUERTAS',
-    crew: 'c5',
-    tasks: [
-      { id:'6.1', name:'Ventanas PVC + cristal templado 10mm', crew:'c5', start:20, end:24, detail:'Marcos PVC, burletes EPDM marino, refuerzo acero zincado 1,5mm' },
-      { id:'6.2', name:'Ventana blindada oficina', crew:'sub', start:20, end:23, detail:'Fija 72x150cm, vidrio laminado blindado 44mm nivel 3' },
-      { id:'6.3', name:'Puertas metalicas P-02/P-03/P-06', crew:'c5', start:22, end:26, detail:'Plancha 1mm, cerraduras llave/mariposa + canalizacion biometria' },
-      { id:'6.4', name:'Puertas Placarol P-01/P-04', crew:'c5', start:23, end:26, detail:'Brazo hidraulico Yale PA3301, peinazo inox h:85cm, mirilla policarb.' },
-      { id:'6.5', name:'Puerta blindada oficina BASH', crew:'sub', start:22, end:26, detail:'Antibala Nivel 2 UL 752, mirilla MS-1000, cierre hidraulico, 5 llaves' },
-      { id:'6.6', name:'Mampara cristal sala ventas', crew:'sub', start:22, end:27, detail:'Cristal laminado 10mm + perfileria aluminio + ventanilla nocturna PV-01 240x110' },
-      { id:'6.7', name:'Puerta acceso cristal 12mm Dorma', crew:'sub', start:24, end:28, detail:'Quicio Dorma BTS-75V, manillon Spagna inox, cerradura Dorma 1049-E' },
-      { id:'6.8', name:'Puertas baños fenolicas HPL', crew:'c5', start:26, end:28, detail:'Resina fenolica 12mm, herraje antivandalico inox 316/304' },
-    ],
-    hitos: [{ name:'Edificio asegurable', day:28 }]
-  },
-  {
-    group: 'SEMANA 6-7 — PINTURA Y CIELOS',
-    crew: 'c5',
-    tasks: [
-      { id:'7.1', name:'Pintura interior (Software/Argos/White)', crew:'c5', start:24, end:30, detail:'SW7074 semibrillo + SW7065 + SW7005. Esmalte al agua Sherwin Williams' },
-      { id:'7.2', name:'Pintura exterior Cyberspace SW7076', crew:'c5', start:26, end:30, detail:'Esmalte al agua fachadas sobre estuco grano perdido + puertas/metal' },
-      { id:'7.3', name:'Cielo americano Armstrong Dune', crew:'c5', start:27, end:30, detail:'60x60 oficinas, bodega, baños, sala conteo + Malla Acma C-92' },
-      { id:'7.4', name:'Cielo PVC DBTEK', crew:'c5', start:28, end:31, detail:'604x1208mm sala ventas, trastienda, comedor' },
-      { id:'7.5', name:'Forros y cenefas exteriores', crew:'c5', start:28, end:31, detail:'Plancha lisa 0,6mm Cyberspace, cenefas ARAMCO/ESMAX' },
-    ],
-    hitos: []
-  },
-  {
-    group: 'SEMANA 7-8 — EQUIPAMIENTO Y ENTREGA',
-    crew: 'c4',
-    tasks: [
-      { id:'8.1', name:'Artefactos sanitarios', crew:'c4', start:28, end:31, detail:'WC Magnet, lavamanos pedestal Wasser, duchas Strom, griferia Bojen/Modell' },
-      { id:'8.2', name:'Accesorios baños + divisiones', crew:'c4', start:29, end:32, detail:'Espejos 60x100 biselados, dispensadores, lockers LK-33, panel fenolico 10mm' },
-      { id:'8.3', name:'Luminarias LED', crew:'c4', start:30, end:33, detail:'Flat Panel 70W Megabright + Panel redondo 18W Westinghouse + kits emergencia' },
-      { id:'8.4', name:'Enchufes e interruptores', crew:'c4', start:31, end:33, detail:'BTICINO Matix 10/16A, Schuko para cafeteras, pulsador emergencia ABW401' },
-      { id:'8.5', name:'Equipos Split + termostatos', crew:'sub', start:30, end:34, detail:'Inverter R410A + termostatos inalambricos + extraccion forzada' },
-      { id:'8.6', name:'Quincalleria completa', crew:'c5', start:32, end:34, detail:'Manillas Scanavini 960-R inox, cerraduras digitales A23O-NK.I, topes DS-007' },
-      { id:'8.7', name:'Red humeda incendio + extintores', crew:'c4', start:32, end:34, detail:'Gabinete + manguera + señales iluminadas emergencia' },
-      { id:'8.8', name:'Biometria / control acceso', crew:'sub', start:33, end:36, detail:'Cerraduras digitales en puertas P-03, P-04' },
-      { id:'8.9', name:'Bolardos + vereda frente tienda', crew:'c1', start:30, end:35, detail:'Vereda 2,5m ancho, bolardos c/1,5m frente fachada vidriada' },
-      { id:'8.10', name:'Pruebas instalaciones completas', crew:'c4', start:35, end:38, detail:'Estanqueidad sanitaria, mediciones electricas SEC, prueba clima' },
-      { id:'8.11', name:'Limpieza final + punch list', crew:'c5', start:37, end:40, detail:'Aseo grueso + fino, retiro escombros, recorrido final ITO' },
-    ],
-    hitos: [{ name:'ENTREGA TIENDA', day:40 }]
-  }
-];
+// ====== TOAST ======
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
 
-// Count all tasks
-const allTasks = data.flatMap(g => g.tasks);
-const TOTAL = allTasks.length;
-
+// ====== FILTERS ======
 let currentFilter = 'all';
 let currentStatus = 'all';
 let currentNoteId = null;
@@ -1006,7 +1331,7 @@ let currentNoteId = null;
 function updateStats() {
   const doneCount = allTasks.filter(t => getStatus(t.id) === 'done').length;
   const pendingCount = TOTAL - doneCount;
-  const pct = Math.round((doneCount / TOTAL) * 100);
+  const pct = TOTAL > 0 ? Math.round((doneCount / TOTAL) * 100) : 0;
   document.getElementById('total-tasks').textContent = TOTAL;
   document.getElementById('done-count').textContent = doneCount;
   document.getElementById('pending-count').textContent = pendingCount;
@@ -1020,6 +1345,7 @@ function toggleStatus(id) {
   render();
 }
 
+// ====== NOTE MODAL ======
 function openNoteModal(id, name) {
   currentNoteId = id;
   document.getElementById('modal-title').textContent = name;
@@ -1048,26 +1374,296 @@ function deleteNote() {
   closeModal();
 }
 
-// Close modal on overlay click
 document.getElementById('note-modal').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
 });
-// Close modal on Escape
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') closeModal();
-  if (e.key === 'Enter' && e.ctrlKey && currentNoteId) saveNote();
+
+// ====== TASK CRUD MODAL ======
+let taskEditMode = false;   // false = create, true = edit
+let taskEditGroupIdx = -1;  // group index for the task being created/edited
+let taskEditTaskIdx = -1;   // task index within group (only for edit)
+
+function populateCrewSelect(selectId, selected) {
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = '';
+  Object.keys(crewNames).forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = crewNames[k];
+    if (k === selected) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function populateGroupSelect(selectedIdx) {
+  const sel = document.getElementById('task-field-group');
+  sel.innerHTML = '';
+  data.forEach((g, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = g.group;
+    if (i === selectedIdx) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function suggestNextId(groupIdx) {
+  const group = data[groupIdx];
+  if (!group || group.tasks.length === 0) {
+    return (groupIdx + 1) + '.1';
+  }
+  // Find highest sub-id in group
+  let maxSub = 0;
+  group.tasks.forEach(t => {
+    const parts = t.id.split('.');
+    const sub = parseInt(parts[parts.length - 1]);
+    if (!isNaN(sub) && sub > maxSub) maxSub = sub;
+  });
+  const prefix = group.tasks[0].id.split('.')[0] || (groupIdx + 1);
+  return prefix + '.' + (maxSub + 1);
+}
+
+// Open modal for creating new task in a specific group
+function openTaskModalForGroup(groupIdx) {
+  taskEditMode = false;
+  taskEditGroupIdx = groupIdx;
+  taskEditTaskIdx = -1;
+
+  document.getElementById('task-modal-title').textContent = 'Nueva Partida';
+  document.getElementById('task-modal-sub').textContent = 'Agregar a: ' + data[groupIdx].group;
+  document.getElementById('task-modal-delete').style.display = 'none';
+  document.getElementById('task-group-selector').style.display = 'none';
+
+  document.getElementById('task-field-id').value = suggestNextId(groupIdx);
+  document.getElementById('task-field-name').value = '';
+  document.getElementById('task-field-start').value = 0;
+  document.getElementById('task-field-end').value = 5;
+  document.getElementById('task-field-detail').value = '';
+  populateCrewSelect('task-field-crew', data[groupIdx].crew);
+
+  document.getElementById('task-modal').classList.add('show');
+  setTimeout(() => document.getElementById('task-field-name').focus(), 100);
+}
+
+// Open modal for creating new task (top-level, picks group)
+function openTaskModalNew() {
+  taskEditMode = false;
+  taskEditGroupIdx = 0;
+  taskEditTaskIdx = -1;
+
+  document.getElementById('task-modal-title').textContent = 'Nueva Partida';
+  document.getElementById('task-modal-sub').textContent = 'Selecciona el grupo y completa los datos';
+  document.getElementById('task-modal-delete').style.display = 'none';
+  document.getElementById('task-group-selector').style.display = '';
+
+  populateGroupSelect(0);
+  document.getElementById('task-field-id').value = suggestNextId(0);
+  document.getElementById('task-field-name').value = '';
+  document.getElementById('task-field-start').value = 0;
+  document.getElementById('task-field-end').value = 5;
+  document.getElementById('task-field-detail').value = '';
+  populateCrewSelect('task-field-crew', data[0].crew);
+
+  // Update suggested ID when group changes
+  document.getElementById('task-field-group').onchange = function() {
+    const gi = parseInt(this.value);
+    document.getElementById('task-field-id').value = suggestNextId(gi);
+    populateCrewSelect('task-field-crew', data[gi].crew);
+  };
+
+  document.getElementById('task-modal').classList.add('show');
+  setTimeout(() => document.getElementById('task-field-name').focus(), 100);
+}
+
+// Open modal for editing existing task
+function openTaskModalEdit(groupIdx, taskIdx) {
+  taskEditMode = true;
+  taskEditGroupIdx = groupIdx;
+  taskEditTaskIdx = taskIdx;
+
+  const task = data[groupIdx].tasks[taskIdx];
+
+  document.getElementById('task-modal-title').textContent = 'Editar Partida';
+  document.getElementById('task-modal-sub').textContent = 'Grupo: ' + data[groupIdx].group;
+  document.getElementById('task-modal-delete').style.display = '';
+  document.getElementById('task-group-selector').style.display = 'none';
+
+  document.getElementById('task-field-id').value = task.id;
+  document.getElementById('task-field-name').value = task.name;
+  document.getElementById('task-field-start').value = task.start;
+  document.getElementById('task-field-end').value = task.end;
+  document.getElementById('task-field-detail').value = task.detail;
+  populateCrewSelect('task-field-crew', task.crew);
+
+  document.getElementById('task-modal').classList.add('show');
+  setTimeout(() => document.getElementById('task-field-name').focus(), 100);
+}
+
+function closeTaskModal() {
+  document.getElementById('task-modal').classList.remove('show');
+  document.getElementById('task-field-group').onchange = null;
+}
+
+function saveTask() {
+  const id = document.getElementById('task-field-id').value.trim();
+  const name = document.getElementById('task-field-name').value.trim();
+  const crew = document.getElementById('task-field-crew').value;
+  const start = parseInt(document.getElementById('task-field-start').value);
+  const end = parseInt(document.getElementById('task-field-end').value);
+  const detail = document.getElementById('task-field-detail').value.trim();
+
+  // Validation
+  if (!id) { alert('El ID es obligatorio'); return; }
+  if (!name) { alert('El nombre es obligatorio'); return; }
+  if (isNaN(start) || isNaN(end) || start < 0 || end < 1 || start >= end || end > 40) {
+    alert('Dias invalidos. Inicio debe ser 0-39, fin 1-40 y fin > inicio');
+    return;
+  }
+
+  // Determine target group index
+  let targetGroupIdx = taskEditGroupIdx;
+  if (!taskEditMode && document.getElementById('task-group-selector').style.display !== 'none') {
+    targetGroupIdx = parseInt(document.getElementById('task-field-group').value);
+  }
+
+  // Check for duplicate ID (excluding current task if editing)
+  const duplicateId = allTasks.some((t, _) => {
+    if (taskEditMode) {
+      const editingTask = data[taskEditGroupIdx].tasks[taskEditTaskIdx];
+      if (t === editingTask) return false;
+    }
+    return t.id === id;
+  });
+  if (duplicateId) {
+    alert('Ya existe una partida con el ID "' + id + '"');
+    return;
+  }
+
+  const taskObj = { id, name, crew, start, end, detail };
+
+  if (taskEditMode) {
+    // Update existing task
+    const oldId = data[taskEditGroupIdx].tasks[taskEditTaskIdx].id;
+    data[taskEditGroupIdx].tasks[taskEditTaskIdx] = taskObj;
+    // Migrate state if ID changed
+    if (oldId !== id) {
+      if (state.statuses[oldId]) { state.statuses[id] = state.statuses[oldId]; delete state.statuses[oldId]; }
+      if (state.notes[oldId]) { state.notes[id] = state.notes[oldId]; delete state.notes[oldId]; }
+      saveState();
+    }
+    showToast('Partida ' + id + ' actualizada');
+  } else {
+    // Add new task
+    data[targetGroupIdx].tasks.push(taskObj);
+    showToast('Partida ' + id + ' creada');
+  }
+
+  saveData();
+  render();
+  closeTaskModal();
+}
+
+function deleteTask() {
+  if (!taskEditMode) return;
+  const task = data[taskEditGroupIdx].tasks[taskEditTaskIdx];
+  if (!confirm('Eliminar partida ' + task.id + ' — ' + task.name + '?')) return;
+
+  // Remove from data
+  data[taskEditGroupIdx].tasks.splice(taskEditTaskIdx, 1);
+
+  // Clean up state
+  delete state.statuses[task.id];
+  delete state.notes[task.id];
+  saveState();
+
+  saveData();
+  render();
+  closeTaskModal();
+  showToast('Partida ' + task.id + ' eliminada');
+}
+
+document.getElementById('task-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeTaskModal();
 });
 
+// ====== GROUP CRUD MODAL ======
+function openGroupModal() {
+  document.getElementById('group-modal-title').textContent = 'Nuevo Grupo';
+  document.getElementById('group-field-name').value = '';
+  populateCrewSelect('group-field-crew', 'c5');
+  document.getElementById('group-modal').classList.add('show');
+  setTimeout(() => document.getElementById('group-field-name').focus(), 100);
+}
+
+function closeGroupModal() {
+  document.getElementById('group-modal').classList.remove('show');
+}
+
+function saveGroup() {
+  const name = document.getElementById('group-field-name').value.trim();
+  const crew = document.getElementById('group-field-crew').value;
+  if (!name) { alert('El nombre del grupo es obligatorio'); return; }
+
+  data.push({
+    group: name,
+    crew: crew,
+    tasks: [],
+    hitos: []
+  });
+  saveData();
+  render();
+  closeGroupModal();
+  showToast('Grupo "' + name + '" creado');
+}
+
+function deleteGroup(groupIdx) {
+  const group = data[groupIdx];
+  if (group.tasks.length > 0) {
+    alert('No se puede eliminar un grupo con partidas. Elimina o mueve las partidas primero.');
+    return;
+  }
+  if (!confirm('Eliminar grupo "' + group.group + '"?')) return;
+  data.splice(groupIdx, 1);
+  saveData();
+  render();
+  showToast('Grupo eliminado');
+}
+
+document.getElementById('group-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeGroupModal();
+});
+
+// ====== RESET ======
+function resetData() {
+  if (!confirm('Esto restaurara todas las partidas a los valores originales.\nLas notas y estados se mantendran.\n\nContinuar?')) return;
+  localStorage.removeItem(DATA_STORAGE_KEY);
+  data = deepClone(DEFAULT_DATA);
+  refreshDerived();
+  render();
+  showToast('Datos restaurados a valores por defecto');
+}
+
+// ====== KEYBOARD SHORTCUTS ======
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const taskOpen = document.getElementById('task-modal').classList.contains('show');
+    const groupOpen = document.getElementById('group-modal').classList.contains('show');
+    const noteOpen = document.getElementById('note-modal').classList.contains('show');
+    const resumenOpen = document.getElementById('resumen-modal').classList.contains('show');
+    if (taskOpen) { closeTaskModal(); return; }
+    if (groupOpen) { closeGroupModal(); return; }
+    if (noteOpen) { closeModal(); return; }
+    if (resumenOpen) { closeResumen(); return; }
+  }
+  if (e.key === 'Enter' && e.ctrlKey) {
+    if (document.getElementById('note-modal').classList.contains('show') && currentNoteId) saveNote();
+    if (document.getElementById('task-modal').classList.contains('show')) saveTask();
+  }
+});
+
+// ====== TOOLTIP ======
 function showTip(e, el) {
   const tip = document.getElementById('tooltip');
-  const crewNames = {
-    c1:'Estucos/OG', c2:'Estructura/Cubierta', c3:'Metalcon',
-    c4:'Instalaciones', c5:'Terminaciones', sub:'Subcontrato'
-  };
-  const crewColors = {
-    c1:'var(--c1)', c2:'var(--c2)', c3:'var(--c3)',
-    c4:'var(--c4)', c5:'var(--c5)', sub:'var(--sub)'
-  };
   const crew = el.dataset.crew;
   const noteText = getNote(el.dataset.id);
   tip.innerHTML = `
@@ -1075,7 +1671,7 @@ function showTip(e, el) {
     <p>${el.dataset.detail}</p>
     <p style="margin-top:4px;color:var(--text)">Inicio: ${el.dataset.start} → Fin: ${el.dataset.end}</p>
     ${noteText ? '<p style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);color:var(--accent)"><b>Nota:</b> ' + noteText.replace(/</g,'&lt;') + '</p>' : ''}
-    <span class="tt-crew" style="background:${crewColors[crew]}">${crewNames[crew]}</span>
+    <span class="tt-crew" style="background:${crewVarColors[crew]}">${crewNames[crew]}</span>
   `;
   tip.classList.add('show');
   const rect = el.getBoundingClientRect();
@@ -1084,7 +1680,9 @@ function showTip(e, el) {
 }
 function hideTip() { document.getElementById('tooltip').classList.remove('show'); }
 
+// ====== RENDER ======
 function render() {
+  refreshDerived();
   updateStats();
   const container = document.getElementById('gantt-container');
   let html = '';
@@ -1107,17 +1705,27 @@ function render() {
   }
   html += '</div></div>';
 
-  data.forEach(group => {
+  data.forEach((group, gi) => {
     let filteredTasks = group.tasks;
     if (currentFilter !== 'all') filteredTasks = filteredTasks.filter(t => t.crew === currentFilter);
     if (currentStatus !== 'all') filteredTasks = filteredTasks.filter(t => getStatus(t.id) === currentStatus);
-    if (filteredTasks.length === 0) return;
+
+    // Show group header even if no tasks match filter (so + button is accessible), but only if group has tasks or no filters
+    const showGroup = filteredTasks.length > 0 || (currentFilter === 'all' && currentStatus === 'all');
+    if (!showGroup) return;
 
     const crewColor = `var(--${group.crew})`;
 
-    // Group header
+    // Group header with + and delete buttons
     html += '<div class="row-group-title">';
-    html += `<div class="label-cell"><div class="crew-dot" style="background:${crewColor}"></div>${group.group}</div>`;
+    html += `<div class="label-cell">`;
+    html += `<div class="crew-dot" style="background:${crewColor}"></div>`;
+    html += `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${group.group}</span>`;
+    if (group.tasks.length === 0) {
+      html += `<button class="group-delete-btn" onclick="event.stopPropagation();deleteGroup(${gi})" title="Eliminar grupo vacio">&#10005;</button>`;
+    }
+    html += `<button class="group-add-btn" onclick="event.stopPropagation();openTaskModalForGroup(${gi})" title="Agregar partida a este grupo">+</button>`;
+    html += `</div>`;
     html += '<div class="chart-cells">';
     for (let d = 0; d < 40; d++) {
       let cls = 'cell-bg';
@@ -1132,12 +1740,16 @@ function render() {
       const span = task.end - task.start;
       const isDone = st === 'done';
 
+      // Find actual task index in group.tasks (not filtered index)
+      const realTaskIdx = group.tasks.indexOf(task);
+
       html += `<div class="gantt-row ${isDone ? 'done-row' : ''}" data-crew="${task.crew}" data-id="${task.id}">`;
 
       // Label cell
       html += '<div class="label-cell">';
       html += `<span class="status-badge ${st}" onclick="event.stopPropagation();toggleStatus('${task.id}')">${isDone ? 'HECHO' : 'PEND.'}</span>`;
       html += `<span class="task-name"><span class="tid">${task.id}</span>${task.name}</span>`;
+      html += `<span class="edit-icon" onclick="event.stopPropagation();openTaskModalEdit(${gi},${realTaskIdx})" title="Editar partida">&#9881;</span>`;
       html += `<span class="note-icon ${hasNote ? 'has-note' : ''}" onclick="event.stopPropagation();openNoteModal('${task.id}','${task.name.replace(/'/g,"\\'")}')" title="${hasNote ? 'Ver/editar nota' : 'Agregar nota'}">&#9998;</span>`;
       html += '</div>';
 
@@ -1148,8 +1760,11 @@ function render() {
         if (d % 5 === 0) cls += ' week-start';
         html += `<div class="${cls}" style="grid-column:${d+1}"></div>`;
       }
-      html += `<div class="bar ${task.crew}" style="grid-column:${task.start+1}/${task.end+1};grid-row:1"
-        data-detail="${task.detail}" data-name="${task.name}" data-id="${task.id}"
+      // Clamp bar values to valid range
+      const barStart = Math.max(0, Math.min(39, task.start));
+      const barEnd = Math.max(1, Math.min(40, task.end));
+      html += `<div class="bar ${task.crew}" style="grid-column:${barStart+1}/${barEnd+1};grid-row:1"
+        data-detail="${(task.detail || '').replace(/"/g,'&quot;')}" data-name="${task.name.replace(/"/g,'&quot;')}" data-id="${task.id}"
         data-start="S${Math.floor(task.start/5)+1} D${(task.start%5)+1}"
         data-end="S${Math.floor((task.end-1)/5)+1} D${((task.end-1)%5)+1}"
         data-crew="${task.crew}"
@@ -1157,9 +1772,9 @@ function render() {
       html += '</div></div>';
     });
 
-    // Hitos (only if showing all or matching)
+    // Hitos
     if (currentStatus === 'all' || currentStatus === 'pending') {
-      group.hitos.forEach(h => {
+      (group.hitos || []).forEach(h => {
         html += '<div class="gantt-row" style="min-height:28px">';
         html += `<div class="label-cell" style="color:var(--hito);font-weight:600;font-size:11px;font-family:IBM Plex Mono,monospace">&#9670; ${h.name}</div>`;
         html += '<div class="chart-cells">';
@@ -1196,20 +1811,11 @@ document.querySelectorAll('.status-filter').forEach(btn => {
 });
 
 // ========== RESUMEN ==========
-const crewNames = {
-  c1:'Estucos/OG', c2:'Estructura/Cubierta', c3:'Metalcon',
-  c4:'Instalaciones', c5:'Terminaciones', sub:'Subcontrato'
-};
-const crewCSSColors = {
-  c1:'#c0392b', c2:'#d35400', c3:'#2980b9',
-  c4:'#27ae60', c5:'#8e44ad', sub:'#b8860b'
-};
-
 function openResumen() {
   const overlay = document.getElementById('resumen-modal');
   const doneCount = allTasks.filter(t => getStatus(t.id) === 'done').length;
   const pendingCount = TOTAL - doneCount;
-  const pct = Math.round((doneCount / TOTAL) * 100);
+  const pct = TOTAL > 0 ? Math.round((doneCount / TOTAL) * 100) : 0;
   const notesCount = allTasks.filter(t => getNote(t.id)).length;
   const now = new Date();
   const fecha = now.toLocaleDateString('es-CL', { day:'2-digit', month:'long', year:'numeric' });
@@ -1242,7 +1848,7 @@ function openResumen() {
   data.forEach(group => {
     const groupDone = group.tasks.filter(t => getStatus(t.id) === 'done').length;
     const groupTotal = group.tasks.length;
-    const groupPct = Math.round((groupDone / groupTotal) * 100);
+    const groupPct = groupTotal > 0 ? Math.round((groupDone / groupTotal) * 100) : 0;
 
     html += '<div class="resumen-group">';
     html += `<div class="resumen-group-title">
@@ -1269,6 +1875,10 @@ function openResumen() {
       html += '</div>';
     });
 
+    if (groupTotal === 0) {
+      html += '<div style="padding:8px 12px;font-size:11px;color:var(--text2);font-style:italic">Sin partidas</div>';
+    }
+
     html += '</div>';
   });
 
@@ -1281,19 +1891,8 @@ function closeResumen() {
   document.getElementById('resumen-modal').classList.remove('show');
 }
 
-// Close resumen on overlay click
 document.getElementById('resumen-modal').addEventListener('click', function(e) {
   if (e.target === this) closeResumen();
-});
-
-// Update Escape handler to also close resumen
-const origKeydown = document.onkeydown;
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    const resumenOpen = document.getElementById('resumen-modal').classList.contains('show');
-    const noteOpen = document.getElementById('note-modal').classList.contains('show');
-    if (resumenOpen && !noteOpen) closeResumen();
-  }
 });
 
 function copyResumen() {
@@ -1302,7 +1901,7 @@ function copyResumen() {
   const fecha = now.toLocaleDateString('es-CL', { day:'2-digit', month:'long', year:'numeric' });
   const doneCount = allTasks.filter(t => getStatus(t.id) === 'done').length;
   const pendingCount = TOTAL - doneCount;
-  const pct = Math.round((doneCount / TOTAL) * 100);
+  const pct = TOTAL > 0 ? Math.round((doneCount / TOTAL) * 100) : 0;
 
   text += `RESUMEN DE PARTIDAS — Tienda EDS ARAMCO PLC\n`;
   text += `Fecha: ${fecha}\n`;
@@ -1337,10 +1936,9 @@ function copyResumen() {
 }
 
 function printResumen() {
-  // Build a print-friendly page in a new window
   const doneCount = allTasks.filter(t => getStatus(t.id) === 'done').length;
   const pendingCount = TOTAL - doneCount;
-  const pct = Math.round((doneCount / TOTAL) * 100);
+  const pct = TOTAL > 0 ? Math.round((doneCount / TOTAL) * 100) : 0;
   const now = new Date();
   const fecha = now.toLocaleDateString('es-CL', { day:'2-digit', month:'long', year:'numeric' });
   const hora = now.toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit' });
