@@ -1558,6 +1558,17 @@ function saveTask() {
     showToast('Partida ' + id + ' creada');
   }
 
+  // Sort tasks by ID within the group
+  data[targetGroupIdx].tasks.sort((a, b) => {
+    const pa = a.id.split('.').map(Number);
+    const pb = b.id.split('.').map(Number);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const na = pa[i] || 0, nb = pb[i] || 0;
+      if (na !== nb) return na - nb;
+    }
+    return 0;
+  });
+
   saveData();
   render();
   closeTaskModal();
