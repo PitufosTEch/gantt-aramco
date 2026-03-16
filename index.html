@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gantt — Tienda EDS ARAMCO PLC</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --bg2: #ffffff;
+    --bg3: #eef0f6;
+    --border: #d4d8e3;
+    --text: #1a1d2b;
+    --text2: #5c6278;
+    --accent: #3b6de0;
+    --c1: #c0392b;
+    --c1b: rgba(192,57,43,0.12);
+    --c2: #d35400;
+    --c2b: rgba(211,84,0,0.12);
+    --c3: #2980b9;
+    --c3b: rgba(41,128,185,0.12);
+    --c4: #27ae60;
+    --c4b: rgba(39,174,96,0.12);
+    --c5: #8e44ad;
+    --c5b: rgba(142,68,173,0.12);
+    --sub: #b8860b;
+    --subb: rgba(184,134,11,0.10);
+    --hito: #e74c3c;
+    --done: #27ae60;
+    --pending: #e67e22;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    overflow-x: auto;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+  }
+  .header h1 span { color: var(--accent); }
+  .header-sub {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text2);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* STATS */
+  .stats {
+    display: flex;
+    gap: 24px;
+    padding: 12px 32px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-val.green { color: var(--done); }
+  .stat-label {
+    font-size: 9px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-bar-bg {
+    flex: 1;
+    height: 8px;
+    background: var(--bg3);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--done);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .progress-pct {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--done);
+    min-width: 45px;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 8px;
+    padding: 10px 32px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .controls-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+  .status-filter {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .status-filter:hover { border-color: var(--accent); color: var(--text); }
+  .status-filter.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* GANTT ROWS */
+  .row-group-title {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .row-group-title .label-cell {
+    min-width: 380px;
+    max-width: 380px;
+    padding-left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: sticky;
+    left: 0;
+    background: var(--bg3);
+    z-index: 20;
+    border-right: 1px solid var(--border);
+    height: 100%;
+  }
+  .row-group-title .chart-cells {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(40, 1fr);
+    height: 100%;
+  }
+  .crew-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  .gantt-row {
+    display: flex;
+    align-items: stretch;
+    min-height: 38px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  .gantt-row:hover { background: rgba(59,109,224,0.04); }
+  .gantt-row.done-row { background: rgba(39,174,96,0.04); }
+  .gantt-row.done-row:hover { background: rgba(39,174,96,0.08); }
+
+  .gantt-row .label-cell {
+    min-width: 380px;
+    max-width: 380px;
+    display: flex;
+    align-items: center;
+    padding: 4px 8px 4px 16px;
+    font-size: 12px;
+    color: var(--text2);
+    position: sticky;
+    left: 0;
+    background: var(--bg);
+    z-index: 20;
+    border-right: 1px solid var(--border);
+    gap: 6px;
+    overflow: hidden;
+  }
+  .gantt-row:hover .label-cell { background: rgba(59,109,224,0.04); color: var(--text); }
+  .gantt-row.done-row .label-cell { background: rgba(39,174,96,0.04); }
+
+  .status-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    user-select: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status-badge:hover { transform: scale(1.05); }
+  .status-badge.pending {
+    background: rgba(230,126,34,0.12);
+    color: var(--pending);
+    border: 1px solid rgba(230,126,34,0.3);
+  }
+  .status-badge.done {
+    background: rgba(39,174,96,0.12);
+    color: var(--done);
+    border: 1px solid rgba(39,174,96,0.3);
+  }
+
+  .task-name {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  .task-name .tid {
+    color: var(--text2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    opacity: 0.5;
+    margin-right: 4px;
+  }
+  .done-row .task-name { text-decoration: line-through; opacity: 0.6; }
+
+  .note-icon {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    color: var(--text2);
+    background: transparent;
+    border: 1px solid transparent;
+  }
+  .note-icon:hover {
+    background: var(--bg3);
+    border-color: var(--border);
+  }
+  .note-icon.has-note {
+    color: var(--accent);
+    background: rgba(59,109,224,0.08);
+    border-color: rgba(59,109,224,0.2);
+  }
+
+  .gantt-row .chart-cells {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(40, 1fr);
+    position: relative;
+    align-items: center;
+  }
+
+  .bar {
+    height: 22px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid transparent;
+  }
+  .bar:hover {
+    transform: scaleY(1.15);
+    z-index: 10;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  .bar.c1 { background: var(--c1b); border-color: var(--c1); color: var(--c1); }
+  .bar.c2 { background: var(--c2b); border-color: var(--c2); color: var(--c2); }
+  .bar.c3 { background: var(--c3b); border-color: var(--c3); color: var(--c3); }
+  .bar.c4 { background: var(--c4b); border-color: var(--c4); color: var(--c4); }
+  .bar.c5 { background: var(--c5b); border-color: var(--c5); color: var(--c5); }
+  .bar.sub { background: var(--subb); border-color: var(--sub); color: var(--sub); border-style: dashed; }
+  .done-row .bar { opacity: 0.4; }
+
+  .hito-marker {
+    width: 12px; height: 12px;
+    background: var(--hito);
+    transform: rotate(45deg);
+    border-radius: 2px;
+    position: absolute;
+    top: 50%; margin-top: -6px;
+    z-index: 5;
+  }
+
+  .cell-bg {
+    height: 100%;
+    border-right: 1px solid rgba(0,0,0,0.05);
+  }
+  .cell-bg.week-start { border-left: 1px solid var(--border); }
+
+  /* WEEK HEADERS */
+  .week-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .week-header .wk-num { font-weight: 600; color: var(--text); margin-right: 4px; }
+  .day-h {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid rgba(0,0,0,0.06);
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* TOOLTIP */
+  .tooltip {
+    display: none;
+    position: fixed;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px;
+    max-width: 340px;
+    z-index: 1000;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+    pointer-events: none;
+  }
+  .tooltip.show { display: block; }
+  .tooltip h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .tooltip p { color: var(--text2); line-height: 1.5; font-size: 11px; }
+  .tooltip .tt-crew {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 6px;
+    color: #fff;
+  }
+
+  /* NOTE MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border-radius: 12px;
+    padding: 24px;
+    width: 440px;
+    max-width: 90vw;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.15);
+    border: 1px solid var(--border);
+  }
+  .modal h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .modal .modal-sub {
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 14px;
+  }
+  .modal textarea {
+    width: 100%;
+    height: 120px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    resize: vertical;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal textarea:focus { border-color: var(--accent); }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .modal-btn {
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .modal-btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .modal-btn.primary:hover { background: #2f5cc0; }
+  .modal-btn.secondary {
+    background: var(--bg);
+    color: var(--text2);
+  }
+  .modal-btn.secondary:hover { background: var(--bg3); }
+  .modal-btn.danger {
+    background: transparent;
+    color: var(--c1);
+    border-color: transparent;
+  }
+  .modal-btn.danger:hover { background: rgba(192,57,43,0.08); }
+
+  /* RESUMEN PANEL */
+  .resumen-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 3000;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 40px;
+    overflow-y: auto;
+  }
+  .resumen-overlay.show { display: flex; }
+  .resumen-panel {
+    background: var(--bg2);
+    border-radius: 14px;
+    width: 820px;
+    max-width: 95vw;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    box-shadow: 0 16px 56px rgba(0,0,0,0.18);
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .resumen-header {
+    padding: 24px 28px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg2);
+    z-index: 10;
+    border-radius: 14px 14px 0 0;
+  }
+  .resumen-header h2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+  }
+  .resumen-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .resumen-body { padding: 20px 28px 28px; }
+  .resumen-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .resumen-stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    text-align: center;
+    flex: 1;
+    min-width: 100px;
+  }
+  .resumen-stat .rs-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .resumen-stat .rs-label {
+    font-size: 10px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+  .resumen-group {
+    margin-bottom: 18px;
+  }
+  .resumen-group-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 12px;
+    background: var(--bg3);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .resumen-group-title .rg-progress {
+    margin-left: auto;
+    font-weight: 400;
+    color: var(--text2);
+    font-size: 11px;
+  }
+  .resumen-task {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    font-size: 12px;
+  }
+  .resumen-task:last-child { border-bottom: none; }
+  .resumen-task .rt-status {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    flex-shrink: 0;
+    min-width: 52px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .resumen-task .rt-status.done {
+    background: rgba(39,174,96,0.12);
+    color: var(--done);
+  }
+  .resumen-task .rt-status.pending {
+    background: rgba(230,126,34,0.12);
+    color: var(--pending);
+  }
+  .resumen-task .rt-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text2);
+    min-width: 30px;
+    flex-shrink: 0;
+  }
+  .resumen-task .rt-name {
+    flex: 1;
+    color: var(--text);
+  }
+  .resumen-task .rt-crew {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .resumen-task .rt-note {
+    width: 100%;
+    margin-top: 4px;
+    padding: 6px 10px;
+    background: rgba(59,109,224,0.06);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .resumen-task-wrap {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  .resumen-task-wrap:last-child { border-bottom: none; }
+  .resumen-task-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .print-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .print-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  .summary-btn {
+    padding: 5px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--done);
+    background: rgba(39,174,96,0.08);
+    color: var(--done);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .summary-btn:hover { background: rgba(39,174,96,0.15); }
+
+  @media print {
+    body { background: #fff !important; }
+    .header, .stats, .controls, .crew-summary, #gantt-container, .resumen-overlay { display: none !important; }
+    .resumen-print { display: block !important; }
+    .resumen-print .resumen-panel {
+      box-shadow: none;
+      border: none;
+      max-height: none;
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+
+  /* CREW CARDS */
+  .crew-summary {
+    padding: 20px 32px;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+  }
+  .crew-summary h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .crew-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .crew-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    transition: border-color 0.2s;
+  }
+  .crew-card:hover { border-color: var(--accent); }
+  .crew-card h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .crew-card .members { font-size: 11px; color: var(--text2); line-height: 1.6; }
+  .crew-card .period {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text2);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 900px) {
+    .gantt-row .label-cell, .row-group-title .label-cell {
+      min-width: 240px !important;
+      max-width: 240px !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1><span>GANTT</span> Tienda EDS ARAMCO PLC — 111 m²</h1>
+    <div class="header-sub">Post obra gruesa (fundaciones + albañileria completadas) — 8 semanas restantes</div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c2)"></div>Estructura</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c3)"></div>Metalcon</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c4)"></div>Instalaciones</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c1)"></div>Estucos/OG</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c5)"></div>Terminaciones</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--sub);border-radius:2px"></div>Subcontrato</div>
+  </div>
+</div>
+
+<div class="stats" id="stats-bar">
+  <div class="stat"><div class="stat-val">8</div><div class="stat-label">Semanas</div></div>
+  <div class="stat"><div class="stat-val" id="total-tasks">43</div><div class="stat-label">Partidas</div></div>
+  <div class="stat"><div class="stat-val green" id="done-count">0</div><div class="stat-label">Hechas</div></div>
+  <div class="stat"><div class="stat-val" id="pending-count" style="color:var(--pending)">43</div><div class="stat-label">Pendientes</div></div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-pct" id="progress-pct">0%</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="filter-btn active" data-filter="all">Todas</button>
+  <button class="filter-btn" data-filter="c2">Estructura</button>
+  <button class="filter-btn" data-filter="c3">Metalcon</button>
+  <button class="filter-btn" data-filter="c4">Instalaciones</button>
+  <button class="filter-btn" data-filter="c1">Estucos/OG</button>
+  <button class="filter-btn" data-filter="c5">Terminaciones</button>
+  <button class="filter-btn" data-filter="sub">Subcontratos</button>
+  <div class="controls-sep"></div>
+  <button class="status-filter active" data-status="all">Todas</button>
+  <button class="status-filter" data-status="pending">Pendientes</button>
+  <button class="status-filter" data-status="done">Hechas</button>
+  <div class="controls-sep"></div>
+  <button class="summary-btn" onclick="openResumen()">Resumen</button>
+</div>
+
+<div id="tooltip" class="tooltip"></div>
+
+<div id="gantt-container"></div>
+
+<!-- NOTE MODAL -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <h3 id="modal-title">Nota</h3>
+    <div class="modal-sub" id="modal-sub"></div>
+    <textarea id="note-text" placeholder="Escribe una nota para esta partida..."></textarea>
+    <div class="modal-actions">
+      <button class="modal-btn danger" id="modal-delete" onclick="deleteNote()">Borrar nota</button>
+      <div style="flex:1"></div>
+      <button class="modal-btn secondary" onclick="closeModal()">Cancelar</button>
+      <button class="modal-btn primary" onclick="saveNote()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="crew-summary">
+  <h3>Cuadrillas activas (post obra gruesa)</h3>
+  <div class="crew-cards">
+    <div class="crew-card">
+      <h4><div class="crew-dot" style="background:var(--c2)"></div>C2 — Estructura y Cubierta (4)</h4>
+      <div class="members">1 Soldador certificado E60XX<br>1 Ayudante soldador<br>2 Instaladores cubierta</div>
+      <div class="period">Semanas 1–3 | Acero A36, cerchas, Kover Panel, hojalateria</div>
+    </div>
+    <div class="crew-card">
+      <h4><div class="crew-dot" style="background:var(--c3)"></div>C3 — Metalcon (3)</h4>
+      <div class="members">2 Maestros tabiqueros<br>1 Ayudante tabiquero</div>
+      <div class="period">Semanas 2–4 | Metalcon, yeso carton, OSB, aislacion</div>
+    </div>
+    <div class="crew-card">
+      <h4><div class="crew-dot" style="background:var(--c4)"></div>C4 — Instalaciones (4)</h4>
+      <div class="members">1 Gasfiter/Sanitario<br>1 Electricista SEC<br>1 Ayudante instalaciones<br>1 Climatizacion (sub)</div>
+      <div class="period">Semanas 2–8 | Sanitario, electrico, clima, incendio</div>
+    </div>
+    <div class="crew-card">
+      <h4><div class="crew-dot" style="background:var(--c1)"></div>Estucos / Obra Gruesa (4)</h4>
+      <div class="members">1 Maestro albañil jefe<br>2 Maestros albañil<br>1 Ayudante</div>
+      <div class="period">Semanas 2–4 | Estucos int/ext, vereda, bolardos</div>
+    </div>
+    <div class="crew-card">
+      <h4><div class="crew-dot" style="background:var(--c5)"></div>C5 — Terminaciones (5)</h4>
+      <div class="members">1 Ceramista<br>2 Pintores<br>1 Carpintero terminaciones<br>1 Vidriero (sub)</div>
+      <div class="period">Semanas 4–8 | Ceramicas, pintura, puertas, vidrios</div>
+    </div>
+    <div class="crew-card" style="border-color:var(--sub)">
+      <h4><div class="crew-dot" style="background:var(--sub)"></div>Subcontratos</h4>
+      <div class="members">Vidrieria (mampara, ventanilla)<br>Blindaje (tabique + puerta + ventana)<br>Climatizacion (Split + extraccion)<br>Biometria y control acceso</div>
+      <div class="period">Semanas 3–8 | Coordinar materiales con anticipacion</div>
+    </div>
+  </div>
+</div>
+
+<!-- RESUMEN MODAL -->
+<div class="resumen-overlay" id="resumen-modal"></div>
+
+<script>
+const STORAGE_KEY = 'gantt_aramco_tienda_v2';
+const DAYS = ['L','M','X','J','V','L','M','X','J','V','L','M','X','J','V','L','M','X','J','V',
+              'L','M','X','J','V','L','M','X','J','V','L','M','X','J','V','L','M','X','J','V'];
+
+// Persistent state
+let state = loadState();
+
+function loadState() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return { statuses: {}, notes: {} };
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function getStatus(id) { return state.statuses[id] || 'pending'; }
+function setStatus(id, st) { state.statuses[id] = st; saveState(); }
+function getNote(id) { return state.notes[id] || ''; }
+function setNote(id, note) {
+  if (note) state.notes[id] = note;
+  else delete state.notes[id];
+  saveState();
+}
+
+// All tasks data — post obra gruesa, 8 weeks = 40 working days
+const data = [
+  {
+    group: 'SEMANA 1-3 — ESTRUCTURA METALICA Y CUBIERTA',
+    crew: 'c2',
+    tasks: [
+      { id:'1.1', name:'Estructura metalica A36 (pilares/vigas)', crew:'c2', start:0, end:5, detail:'Pilares y vigas metalicas, soldadura E60XX certificada' },
+      { id:'1.2', name:'Anticorrosivo + pintura intumescente', crew:'c2', start:3, end:6, detail:'Pintura intumescente toda estructura (F-30)' },
+      { id:'1.3', name:'Cerchas Metalcon techo', crew:'c2', start:5, end:9, detail:'Cerchas S L/SP, sep. max 1,2m, luz 5,3m, pend. 10°' },
+      { id:'1.4', name:'Cubierta Kover Panel 100mm', crew:'c2', start:7, end:11, detail:'Prepintado negro, tornillos autoperforantes + sello butilo' },
+      { id:'1.5', name:'Hojalateria y canaletas ZincAlum', crew:'c2', start:9, end:13, detail:'Plancha 0,6mm Cyberspace SW7076, canaletas ZincAlum 0,6mm sobre terciado 15mm' },
+      { id:'1.6', name:'Bajadas AALL PVC diam75mm', crew:'c2', start:11, end:13, detail:'Prueba estanqueidad canaletas obligatoria' },
+    ],
+    hitos: [{ name:'Cubierta estanca', day:13 }]
+  },
+  {
+    group: 'SEMANA 2-4 — ESTUCO MUROS (INT + EXT)',
+    crew: 'c1',
+    tasks: [
+      { id:'2.1', name:'Preparacion base (picado + lavado)', crew:'c1', start:5, end:8, detail:'Picar ladrillo con cincel, lavar con agua potable, escobillar' },
+      { id:'2.2', name:'Estuco interior 3 capas (1:5 + Sika1)', crew:'c1', start:7, end:14, detail:'Cemento:arena 1:5, hidrófugo Sika 1, 25mm/cara, 24h entre capas' },
+      { id:'2.3', name:'Estuco exterior grano perdido', crew:'c1', start:9, end:16, detail:'Grano perdido grueso muros perimetrales para pintura Cyberspace' },
+      { id:'2.4', name:'Curado estucos (8 dias)', crew:'c1', start:14, end:20, detail:'Mantener humedo 8 dias: riego, geotextil o compuesto curado' },
+      { id:'2.5', name:'Enlucido yeso (muros que reciben pintura)', crew:'c1', start:18, end:22, detail:'Solo muros albañileria interiores que van pintados (no llevan pasta muro)' },
+    ],
+    hitos: []
+  },
+  {
+    group: 'SEMANA 2-5 — TABIQUERIA INTERIOR',
+    crew: 'c3',
+    tasks: [
+      { id:'3.1', name:'Tabiqueria Metalcon interior', crew:'c3', start:6, end:11, detail:'Pies derechos 90CA085 c/40cm, soleras 92C085' },
+      { id:'3.2', name:'OSB estabilizacion + aislacion', crew:'c3', start:8, end:12, detail:'Tableros OSB + lana mineral 50mm en todos los tabiques' },
+      { id:'3.3', name:'Yeso carton ST/RH tabiques', crew:'c3', start:10, end:15, detail:'ST 12mm seco, RH 12mm humedo (baños). Cenefas h=60cm' },
+      { id:'3.4', name:'Yeso carton cielos', crew:'c3', start:12, end:16, detail:'Placa 10mm en cerchas (cumple F-15 con Metalcon)' },
+      { id:'3.5', name:'Tabique blindado oficina', crew:'sub', start:10, end:16, detail:'Perfiles 50x50x3mm + plancha acero 4mm + intumescente 1800u + YC 15mm' },
+    ],
+    hitos: [{ name:'Tabiqueria cerrada', day:16 }]
+  },
+  {
+    group: 'SEMANA 2-5 — INSTALACIONES ROUGH-IN',
+    crew: 'c4',
+    tasks: [
+      { id:'4.1', name:'Sanitario rough-in (PPR fusion)', crew:'c4', start:6, end:14, detail:'Tuberias PPR, prueba hermeticidad 10 kg/cm2 x 60 min' },
+      { id:'4.2', name:'Electrico rough-in', crew:'c4', start:6, end:15, detail:'Cableado Evaflex libre halogenos, cajas, tablero TDFA2' },
+      { id:'4.3', name:'Ductos climatizacion', crew:'c4', start:10, end:15, detail:'Zinc Alum, soportes, bases equipos, max 45dB en recintos publicos' },
+      { id:'4.4', name:'Impermeabilizacion baños', crew:'c4', start:13, end:16, detail:'Membrana cementicia 5 capas + refuerzo poliester 165g/m2, h=2m duchas' },
+    ],
+    hitos: []
+  },
+  {
+    group: 'SEMANA 4-6 — REVESTIMIENTOS Y PAVIMENTOS',
+    crew: 'c5',
+    tasks: [
+      { id:'5.1', name:'Ceramica baños 20x30 blanca', crew:'c5', start:16, end:20, detail:'Holztek + frague impermeable blanco Topex + Bullnose 10mm DAP' },
+      { id:'5.2', name:'Ceramica trastienda/comedor', crew:'c5', start:18, end:21, detail:'20x30cm blanca Holztek sobre lavafondos y lavaplatos' },
+      { id:'5.3', name:'Porcelanato sala ventas 60x120', crew:'c5', start:17, end:22, detail:'Flat AC satinado, canteria 2mm, frague Sterling Silver Laticrete' },
+      { id:'5.4', name:'Gres recintos traseros 60x60', crew:'c5', start:19, end:24, detail:'Stein Light Grey Mate Wasser + zocalo 12cm + perfil L aluminio cromo' },
+      { id:'5.5', name:'Gres antideslizante baños', crew:'c5', start:20, end:23, detail:'Stein Light Grey Antislip 60x60 Wasser' },
+    ],
+    hitos: [{ name:'Pavimentos listos', day:24 }]
+  },
+  {
+    group: 'SEMANA 5-7 — VENTANAS Y PUERTAS',
+    crew: 'c5',
+    tasks: [
+      { id:'6.1', name:'Ventanas PVC + cristal templado 10mm', crew:'c5', start:20, end:24, detail:'Marcos PVC, burletes EPDM marino, refuerzo acero zincado 1,5mm' },
+      { id:'6.2', name:'Ventana blindada oficina', crew:'sub', start:20, end:23, detail:'Fija 72x150cm, vidrio laminado blindado 44mm nivel 3' },
+      { id:'6.3', name:'Puertas metalicas P-02/P-03/P-06', crew:'c5', start:22, end:26, detail:'Plancha 1mm, cerraduras llave/mariposa + canalizacion biometria' },
+      { id:'6.4', name:'Puertas Placarol P-01/P-04', crew:'c5', start:23, end:26, detail:'Brazo hidraulico Yale PA3301, peinazo inox h:85cm, mirilla policarb.' },
+      { id:'6.5', name:'Puerta blindada oficina BASH', crew:'sub', start:22, end:26, detail:'Antibala Nivel 2 UL 752, mirilla MS-1000, cierre hidraulico, 5 llaves' },
+      { id:'6.6', name:'Mampara cristal sala ventas', crew:'sub', start:22, end:27, detail:'Cristal laminado 10mm + perfileria aluminio + ventanilla nocturna PV-01 240x110' },
+      { id:'6.7', name:'Puerta acceso cristal 12mm Dorma', crew:'sub', start:24, end:28, detail:'Quicio Dorma BTS-75V, manillon Spagna inox, cerradura Dorma 1049-E' },
+      { id:'6.8', name:'Puertas baños fenolicas HPL', crew:'c5', start:26, end:28, detail:'Resina fenolica 12mm, herraje antivandalico inox 316/304' },
+    ],
+    hitos: [{ name:'Edificio asegurable', day:28 }]
+  },
+  {
+    group: 'SEMANA 6-7 — PINTURA Y CIELOS',
+    crew: 'c5',
+    tasks: [
+      { id:'7.1', name:'Pintura interior (Software/Argos/White)', crew:'c5', start:24, end:30, detail:'SW7074 semibrillo + SW7065 + SW7005. Esmalte al agua Sherwin Williams' },
+      { id:'7.2', name:'Pintura exterior Cyberspace SW7076', crew:'c5', start:26, end:30, detail:'Esmalte al agua fachadas sobre estuco grano perdido + puertas/metal' },
+      { id:'7.3', name:'Cielo americano Armstrong Dune', crew:'c5', start:27, end:30, detail:'60x60 oficinas, bodega, baños, sala conteo + Malla Acma C-92' },
+      { id:'7.4', name:'Cielo PVC DBTEK', crew:'c5', start:28, end:31, detail:'604x1208mm sala ventas, trastienda, comedor' },
+      { id:'7.5', name:'Forros y cenefas exteriores', crew:'c5', start:28, end:31, detail:'Plancha lisa 0,6mm Cyberspace, cenefas ARAMCO/ESMAX' },
+    ],
+    hitos: []
+  },
+  {
+    group: 'SEMANA 7-8 — EQUIPAMIENTO Y ENTREGA',
+    crew: 'c4',
+    tasks: [
+      { id:'8.1', name:'Artefactos sanitarios', crew:'c4', start:28, end:31, detail:'WC Magnet, lavamanos pedestal Wasser, duchas Strom, griferia Bojen/Modell' },
+      { id:'8.2', name:'Accesorios baños + divisiones', crew:'c4', start:29, end:32, detail:'Espejos 60x100 biselados, dispensadores, lockers LK-33, panel fenolico 10mm' },
+      { id:'8.3', name:'Luminarias LED', crew:'c4', start:30, end:33, detail:'Flat Panel 70W Megabright + Panel redondo 18W Westinghouse + kits emergencia' },
+      { id:'8.4', name:'Enchufes e interruptores', crew:'c4', start:31, end:33, detail:'BTICINO Matix 10/16A, Schuko para cafeteras, pulsador emergencia ABW401' },
+      { id:'8.5', name:'Equipos Split + termostatos', crew:'sub', start:30, end:34, detail:'Inverter R410A + termostatos inalambricos + extraccion forzada' },
+      { id:'8.6', name:'Quincalleria completa', crew:'c5', start:32, end:34, detail:'Manillas Scanavini 960-R inox, cerraduras digitales A23O-NK.I, topes DS-007' },
+      { id:'8.7', name:'Red humeda incendio + extintores', crew:'c4', start:32, end:34, detail:'Gabinete + manguera + señales iluminadas emergencia' },
+      { id:'8.8', name:'Biometria / control acceso', crew:'sub', start:33, end:36, detail:'Cerraduras digitales en puertas P-03, P-04' },
+      { id:'8.9', name:'Bolardos + vereda frente tienda', crew:'c1', start:30, end:35, detail:'Vereda 2,5m ancho, bolardos c/1,5m frente fachada vidriada' },
+      { id:'8.10', name:'Pruebas instalaciones completas', crew:'c4', start:35, end:38, detail:'Estanqueidad sanitaria, mediciones electricas SEC, prueba clima' },
+      { id:'8.11', name:'Limpieza final + punch list', crew:'c5', start:37, end:40, detail:'Aseo grueso + fino, retiro escombros, recorrido final ITO' },
+    ],
+    hitos: [{ name:'ENTREGA TIENDA', day:40 }]
+  }
+];
+
+// Count all tasks
+const allTasks = data.flatMap(g => g.tasks);
+const TOTAL = allTasks.length;
+
+let currentFilter = 'all';
+let currentStatus = 'all';
+let currentNoteId = null;
+
+function updateStats() {
+  const doneCount = allTasks.filter(t => getStatus(t.id) === 'done').length;
+  const pendingCount = TOTAL - doneCount;
+  const pct = Math.round((doneCount / TOTAL) * 100);
+  document.getElementById('total-tasks').textContent = TOTAL;
+  document.getElementById('done-count').textContent = doneCount;
+  document.getElementById('pending-count').textContent = pendingCount;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function toggleStatus(id) {
+  const current = getStatus(id);
+  setStatus(id, current === 'done' ? 'pending' : 'done');
+  render();
+}
+
+function openNoteModal(id, name) {
+  currentNoteId = id;
+  document.getElementById('modal-title').textContent = name;
+  document.getElementById('modal-sub').textContent = 'Partida ' + id;
+  document.getElementById('note-text').value = getNote(id);
+  document.getElementById('note-modal').classList.add('show');
+  document.getElementById('modal-delete').style.display = getNote(id) ? 'block' : 'none';
+  setTimeout(() => document.getElementById('note-text').focus(), 100);
+}
+function closeModal() {
+  document.getElementById('note-modal').classList.remove('show');
+  currentNoteId = null;
+}
+function saveNote() {
+  if (currentNoteId) {
+    setNote(currentNoteId, document.getElementById('note-text').value.trim());
+    render();
+  }
+  closeModal();
+}
+function deleteNote() {
+  if (currentNoteId) {
+    setNote(currentNoteId, '');
+    render();
+  }
+  closeModal();
+}
+
+// Close modal on overlay click
+document.getElementById('note-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+// Close modal on Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && e.ctrlKey && currentNoteId) saveNote();
+});
+
+function showTip(e, el) {
+  const tip = document.getElementById('tooltip');
+  const crewNames = {
+    c1:'Estucos/OG', c2:'Estructura/Cubierta', c3:'Metalcon',
+    c4:'Instalaciones', c5:'Terminaciones', sub:'Subcontrato'
+  };
+  const crewColors = {
+    c1:'var(--c1)', c2:'var(--c2)', c3:'var(--c3)',
+    c4:'var(--c4)', c5:'var(--c5)', sub:'var(--sub)'
+  };
+  const crew = el.dataset.crew;
+  const noteText = getNote(el.dataset.id);
+  tip.innerHTML = `
+    <h4>${el.dataset.id} — ${el.dataset.name}</h4>
+    <p>${el.dataset.detail}</p>
+    <p style="margin-top:4px;color:var(--text)">Inicio: ${el.dataset.start} → Fin: ${el.dataset.end}</p>
+    ${noteText ? '<p style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);color:var(--accent)"><b>Nota:</b> ' + noteText.replace(/</g,'&lt;') + '</p>' : ''}
+    <span class="tt-crew" style="background:${crewColors[crew]}">${crewNames[crew]}</span>
+  `;
+  tip.classList.add('show');
+  const rect = el.getBoundingClientRect();
+  tip.style.left = Math.min(rect.left, window.innerWidth - 360) + 'px';
+  tip.style.top = (rect.bottom + 8) + 'px';
+}
+function hideTip() { document.getElementById('tooltip').classList.remove('show'); }
+
+function render() {
+  updateStats();
+  const container = document.getElementById('gantt-container');
+  let html = '';
+
+  // Timeline header
+  html += '<div style="display:flex;position:sticky;top:0;z-index:60">';
+  html += '<div style="min-width:380px;max-width:380px;background:var(--bg2);border-bottom:1px solid var(--border);border-right:1px solid var(--border);display:flex;align-items:center;padding-left:16px;font-family:IBM Plex Mono,monospace;font-size:11px;color:var(--text2);position:sticky;left:0;z-index:61;flex-shrink:0;height:36px">ESTADO / PARTIDA / NOTA</div>';
+  html += '<div style="flex:1;display:grid;grid-template-columns:repeat(8,1fr);min-width:900px">';
+  for (let w = 1; w <= 8; w++) {
+    html += `<div class="week-header" style="height:36px"><span class="wk-num">S${w}</span></div>`;
+  }
+  html += '</div></div>';
+
+  // Day sub-headers
+  html += '<div style="display:flex;position:sticky;top:36px;z-index:59">';
+  html += '<div style="min-width:380px;max-width:380px;background:var(--bg3);border-bottom:1px solid var(--border);border-right:1px solid var(--border);position:sticky;left:0;z-index:60;flex-shrink:0;height:20px"></div>';
+  html += '<div style="flex:1;display:grid;grid-template-columns:repeat(40,1fr);min-width:900px">';
+  for (let d = 0; d < 40; d++) {
+    html += `<div class="day-h" style="height:20px">${DAYS[d]}</div>`;
+  }
+  html += '</div></div>';
+
+  data.forEach(group => {
+    let filteredTasks = group.tasks;
+    if (currentFilter !== 'all') filteredTasks = filteredTasks.filter(t => t.crew === currentFilter);
+    if (currentStatus !== 'all') filteredTasks = filteredTasks.filter(t => getStatus(t.id) === currentStatus);
+    if (filteredTasks.length === 0) return;
+
+    const crewColor = `var(--${group.crew})`;
+
+    // Group header
+    html += '<div class="row-group-title">';
+    html += `<div class="label-cell"><div class="crew-dot" style="background:${crewColor}"></div>${group.group}</div>`;
+    html += '<div class="chart-cells">';
+    for (let d = 0; d < 40; d++) {
+      let cls = 'cell-bg';
+      if (d % 5 === 0) cls += ' week-start';
+      html += `<div class="${cls}" style="grid-column:${d+1}"></div>`;
+    }
+    html += '</div></div>';
+
+    filteredTasks.forEach(task => {
+      const st = getStatus(task.id);
+      const hasNote = !!getNote(task.id);
+      const span = task.end - task.start;
+      const isDone = st === 'done';
+
+      html += `<div class="gantt-row ${isDone ? 'done-row' : ''}" data-crew="${task.crew}" data-id="${task.id}">`;
+
+      // Label cell
+      html += '<div class="label-cell">';
+      html += `<span class="status-badge ${st}" onclick="event.stopPropagation();toggleStatus('${task.id}')">${isDone ? 'HECHO' : 'PEND.'}</span>`;
+      html += `<span class="task-name"><span class="tid">${task.id}</span>${task.name}</span>`;
+      html += `<span class="note-icon ${hasNote ? 'has-note' : ''}" onclick="event.stopPropagation();openNoteModal('${task.id}','${task.name.replace(/'/g,"\\'")}')" title="${hasNote ? 'Ver/editar nota' : 'Agregar nota'}">&#9998;</span>`;
+      html += '</div>';
+
+      // Chart
+      html += '<div class="chart-cells">';
+      for (let d = 0; d < 40; d++) {
+        let cls = 'cell-bg';
+        if (d % 5 === 0) cls += ' week-start';
+        html += `<div class="${cls}" style="grid-column:${d+1}"></div>`;
+      }
+      html += `<div class="bar ${task.crew}" style="grid-column:${task.start+1}/${task.end+1};grid-row:1"
+        data-detail="${task.detail}" data-name="${task.name}" data-id="${task.id}"
+        data-start="S${Math.floor(task.start/5)+1} D${(task.start%5)+1}"
+        data-end="S${Math.floor((task.end-1)/5)+1} D${((task.end-1)%5)+1}"
+        data-crew="${task.crew}"
+        onmouseenter="showTip(event,this)" onmouseleave="hideTip()">${span}d</div>`;
+      html += '</div></div>';
+    });
+
+    // Hitos (only if showing all or matching)
+    if (currentStatus === 'all' || currentStatus === 'pending') {
+      group.hitos.forEach(h => {
+        html += '<div class="gantt-row" style="min-height:28px">';
+        html += `<div class="label-cell" style="color:var(--hito);font-weight:600;font-size:11px;font-family:IBM Plex Mono,monospace">&#9670; ${h.name}</div>`;
+        html += '<div class="chart-cells">';
+        for (let d = 0; d < 40; d++) {
+          let cls = 'cell-bg';
+          if (d % 5 === 0) cls += ' week-start';
+          html += `<div class="${cls}" style="grid-column:${d+1}"></div>`;
+        }
+        html += `<div class="hito-marker" style="grid-column:${h.day};grid-row:1" title="${h.name}"></div>`;
+        html += '</div></div>';
+      });
+    }
+  });
+
+  container.innerHTML = html;
+}
+
+// Filter handlers
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+document.querySelectorAll('.status-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.status-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentStatus = btn.dataset.status;
+    render();
+  });
+});
+
+// ========== RESUMEN ==========
+const crewNames = {
+  c1:'Estucos/OG', c2:'Estructura/Cubierta', c3:'Metalcon',
+  c4:'Instalaciones', c5:'Terminaciones', sub:'Subcontrato'
+};
+const crewCSSColors = {
+  c1:'#c0392b', c2:'#d35400', c3:'#2980b9',
+  c4:'#27ae60', c5:'#8e44ad', sub:'#b8860b'
+};
+
+function openResumen() {
+  const overlay = document.getElementById('resumen-modal');
+  const doneCount = allTasks.filter(t => getStatus(t.id) === 'done').length;
+  const pendingCount = TOTAL - doneCount;
+  const pct = Math.round((doneCount / TOTAL) * 100);
+  const notesCount = allTasks.filter(t => getNote(t.id)).length;
+  const now = new Date();
+  const fecha = now.toLocaleDateString('es-CL', { day:'2-digit', month:'long', year:'numeric' });
+  const hora = now.toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit' });
+
+  let html = '<div class="resumen-panel">';
+
+  // Header
+  html += '<div class="resumen-header">';
+  html += `<div><h2>Resumen de Partidas</h2><div style="font-size:11px;color:var(--text2);margin-top:2px">Tienda EDS ARAMCO PLC — ${fecha}, ${hora}</div></div>`;
+  html += '<div class="resumen-actions">';
+  html += '<button class="print-btn" onclick="printResumen()">Imprimir / PDF</button>';
+  html += '<button class="print-btn" onclick="copyResumen()">Copiar texto</button>';
+  html += '<button class="print-btn" onclick="closeResumen()" style="font-weight:600">Cerrar</button>';
+  html += '</div></div>';
+
+  // Body
+  html += '<div class="resumen-body">';
+
+  // Stats
+  html += '<div class="resumen-stats">';
+  html += `<div class="resumen-stat"><div class="rs-val" style="color:var(--accent)">${TOTAL}</div><div class="rs-label">Total</div></div>`;
+  html += `<div class="resumen-stat"><div class="rs-val" style="color:var(--done)">${doneCount}</div><div class="rs-label">Hechas</div></div>`;
+  html += `<div class="resumen-stat"><div class="rs-val" style="color:var(--pending)">${pendingCount}</div><div class="rs-label">Pendientes</div></div>`;
+  html += `<div class="resumen-stat"><div class="rs-val" style="color:var(--accent)">${pct}%</div><div class="rs-label">Avance</div></div>`;
+  html += `<div class="resumen-stat"><div class="rs-val" style="color:var(--accent)">${notesCount}</div><div class="rs-label">Con notas</div></div>`;
+  html += '</div>';
+
+  // Groups
+  data.forEach(group => {
+    const groupDone = group.tasks.filter(t => getStatus(t.id) === 'done').length;
+    const groupTotal = group.tasks.length;
+    const groupPct = Math.round((groupDone / groupTotal) * 100);
+
+    html += '<div class="resumen-group">';
+    html += `<div class="resumen-group-title">
+      <div class="crew-dot" style="background:var(--${group.crew})"></div>
+      ${group.group}
+      <span class="rg-progress">${groupDone}/${groupTotal} (${groupPct}%)</span>
+    </div>`;
+
+    group.tasks.forEach(task => {
+      const st = getStatus(task.id);
+      const note = getNote(task.id);
+      const isDone = st === 'done';
+
+      html += '<div class="resumen-task-wrap">';
+      html += '<div class="resumen-task-row">';
+      html += `<span class="rt-status ${st}">${isDone ? 'HECHO' : 'PEND.'}</span>`;
+      html += `<span class="rt-id">${task.id}</span>`;
+      html += `<span class="rt-name" style="${isDone ? 'text-decoration:line-through;opacity:0.6' : ''}">${task.name}</span>`;
+      html += `<span class="rt-crew" style="background:${crewCSSColors[task.crew]}">${crewNames[task.crew]}</span>`;
+      html += '</div>';
+      if (note) {
+        html += `<div class="rt-note">${note.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div>`;
+      }
+      html += '</div>';
+    });
+
+    html += '</div>';
+  });
+
+  html += '</div></div>';
+  overlay.innerHTML = html;
+  overlay.classList.add('show');
+}
+
+function closeResumen() {
+  document.getElementById('resumen-modal').classList.remove('show');
+}
+
+// Close resumen on overlay click
+document.getElementById('resumen-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeResumen();
+});
+
+// Update Escape handler to also close resumen
+const origKeydown = document.onkeydown;
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const resumenOpen = document.getElementById('resumen-modal').classList.contains('show');
+    const noteOpen = document.getElementById('note-modal').classList.contains('show');
+    if (resumenOpen && !noteOpen) closeResumen();
+  }
+});
+
+function copyResumen() {
+  let text = '';
+  const now = new Date();
+  const fecha = now.toLocaleDateString('es-CL', { day:'2-digit', month:'long', year:'numeric' });
+  const doneCount = allTasks.filter(t => getStatus(t.id) === 'done').length;
+  const pendingCount = TOTAL - doneCount;
+  const pct = Math.round((doneCount / TOTAL) * 100);
+
+  text += `RESUMEN DE PARTIDAS — Tienda EDS ARAMCO PLC\n`;
+  text += `Fecha: ${fecha}\n`;
+  text += `Avance: ${pct}% (${doneCount} hechas / ${pendingCount} pendientes de ${TOTAL})\n`;
+  text += `${'='.repeat(70)}\n\n`;
+
+  data.forEach(group => {
+    const groupDone = group.tasks.filter(t => getStatus(t.id) === 'done').length;
+    const groupTotal = group.tasks.length;
+    text += `${group.group} [${groupDone}/${groupTotal}]\n`;
+    text += `${'-'.repeat(60)}\n`;
+
+    group.tasks.forEach(task => {
+      const st = getStatus(task.id) === 'done' ? 'HECHO' : 'PEND.';
+      const note = getNote(task.id);
+      text += `  [${st}] ${task.id} — ${task.name} (${crewNames[task.crew]})\n`;
+      if (note) {
+        text += `         Nota: ${note.replace(/\n/g, '\n               ')}\n`;
+      }
+    });
+    text += '\n';
+  });
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.resumen-actions .print-btn:nth-child(2)');
+    const orig = btn.textContent;
+    btn.textContent = 'Copiado!';
+    btn.style.color = 'var(--done)';
+    btn.style.borderColor = 'var(--done)';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; btn.style.borderColor = ''; }, 2000);
+  });
+}
+
+function printResumen() {
+  // Build a print-friendly page in a new window
+  const doneCount = allTasks.filter(t => getStatus(t.id) === 'done').length;
+  const pendingCount = TOTAL - doneCount;
+  const pct = Math.round((doneCount / TOTAL) * 100);
+  const now = new Date();
+  const fecha = now.toLocaleDateString('es-CL', { day:'2-digit', month:'long', year:'numeric' });
+  const hora = now.toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit' });
+
+  let h = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Resumen Tienda ARAMCO</title>
+  <style>
+    body{font-family:Arial,sans-serif;font-size:11px;color:#1a1d2b;padding:30px;max-width:800px;margin:0 auto}
+    h1{font-size:16px;margin-bottom:2px}
+    .sub{color:#666;font-size:10px;margin-bottom:16px}
+    .stats{display:flex;gap:20px;margin-bottom:20px;padding:10px 0;border-top:2px solid #1a1d2b;border-bottom:1px solid #ddd}
+    .stats div{text-align:center}
+    .stats .val{font-size:18px;font-weight:700}
+    .stats .lbl{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:#666}
+    .group-title{font-size:12px;font-weight:700;background:#eee;padding:6px 10px;margin-top:14px;margin-bottom:4px;display:flex;justify-content:space-between}
+    .task{display:flex;gap:8px;padding:4px 10px;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+    .st{padding:1px 6px;border-radius:3px;font-size:8px;font-weight:700;min-width:42px;text-align:center;flex-shrink:0}
+    .st.done{background:#d4edda;color:#155724}
+    .st.pending{background:#fff3cd;color:#856404}
+    .tid{color:#999;font-size:9px;min-width:28px;flex-shrink:0}
+    .tname{flex:1}
+    .tname.done-name{text-decoration:line-through;opacity:0.5}
+    .tcrew{font-size:8px;color:#666;flex-shrink:0}
+    .note{margin:3px 0 3px 86px;padding:4px 8px;background:#f0f4ff;border-left:3px solid #3b6de0;font-size:10px;color:#555;white-space:pre-wrap}
+    @media print{body{padding:15px}}
+  </style></head><body>`;
+  h += `<h1>Resumen de Partidas — Tienda EDS ARAMCO PLC</h1>`;
+  h += `<div class="sub">${fecha} ${hora} | 111 m2 | 8 semanas post obra gruesa</div>`;
+  h += `<div class="stats">
+    <div><div class="val">${TOTAL}</div><div class="lbl">Total</div></div>
+    <div><div class="val" style="color:#27ae60">${doneCount}</div><div class="lbl">Hechas</div></div>
+    <div><div class="val" style="color:#e67e22">${pendingCount}</div><div class="lbl">Pendientes</div></div>
+    <div><div class="val">${pct}%</div><div class="lbl">Avance</div></div>
+  </div>`;
+
+  data.forEach(group => {
+    const gd = group.tasks.filter(t => getStatus(t.id) === 'done').length;
+    const gt = group.tasks.length;
+    h += `<div class="group-title"><span>${group.group}</span><span>${gd}/${gt}</span></div>`;
+    group.tasks.forEach(task => {
+      const st = getStatus(task.id);
+      const isDone = st === 'done';
+      const note = getNote(task.id);
+      h += `<div class="task">
+        <span class="st ${st}">${isDone ? 'HECHO' : 'PEND.'}</span>
+        <span class="tid">${task.id}</span>
+        <span class="tname ${isDone ? 'done-name' : ''}">${task.name}</span>
+        <span class="tcrew">${crewNames[task.crew]}</span>
+      </div>`;
+      if (note) {
+        h += `<div class="note">${note.replace(/</g,'&lt;')}</div>`;
+      }
+    });
+  });
+
+  h += `</body></html>`;
+  const w = window.open('', '_blank');
+  w.document.write(h);
+  w.document.close();
+  setTimeout(() => w.print(), 500);
+}
+
+render();
+</script>
+</body>
+</html>
